@@ -95,6 +95,15 @@ def listar_ordenes_activas() -> list[dict]:
         }
         for f in filas
     ]
+def listar_tecnicos() -> list[dict]:
+    """Devuelve los usuarios activos con rol técnico para poder asignarlos."""
+    sql = "SELECT id, nombre FROM usuarios WHERE rol = 'tecnico' AND activo = TRUE ORDER BY nombre ASC;"
+    with obtener_conexion() as conexion:
+        with conexion.cursor() as cursor:
+            cursor.execute(sql)
+            filas = cursor.fetchall()
+    return [{"id": f[0], "nombre": f[1]} for f in filas]
+
 
 
 if __name__ == "__main__":

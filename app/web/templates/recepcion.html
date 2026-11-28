@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Recepción - E&E Automotriz</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; background: #0b1120; color: #e2e8f0; display: flex; min-height: 100vh; }
+        .sidebar { width: 230px; background: #111827; border-right: 1px solid #1f2937; padding: 24px 16px; display: flex; flex-direction: column; justify-content: space-between; }
+        .marca { font-size: 16px; font-weight: bold; color: #38bdf8; margin-bottom: 4px; }
+        .submarca { font-size: 12px; color: #9ca3af; margin-bottom: 24px; }
+        .usuario-box { background: #1e293b; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; }
+        .rol-badge { display: inline-block; background: #2563eb; color: white; padding: 2px 8px; border-radius: 99px; font-size: 11px; margin-top: 4px; }
+        .menu a { display: block; padding: 10px 12px; color: #cbd5e1; text-decoration: none; border-radius: 6px; margin-bottom: 6px; font-size: 14px; }
+        .menu a.activo, .menu a:hover { background: #1e293b; color: #38bdf8; }
+        .salir { color: #f87171; text-decoration: none; font-size: 14px; font-weight: bold; padding: 10px 12px; display: block; }
+        .contenido { flex: 1; padding: 28px; overflow-y: auto; }
+        .panel-box { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 20px; margin-bottom: 24px; }
+        .panel-box h2 { margin: 0 0 16px; font-size: 16px; color: #f8fafc; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+        label { display: block; font-size: 12px; color: #9ca3af; margin-bottom: 4px; }
+        input, select, textarea { width: 100%; padding: 9px 12px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; }
+        textarea { resize: vertical; min-height: 70px; }
+        .full { grid-column: 1 / -1; }
+        button { padding: 10px 16px; border: none; border-radius: 6px; background: #2563eb; color: white; font-weight: bold; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid #1f2937; vertical-align: top; }
+        th { color: #9ca3af; font-size: 12px; text-transform: uppercase; }
+        .aviso { background: #064e3b; color: #a7f3d0; padding: 10px; border-radius: 6px; margin-bottom: 16px; font-size: 13px; }
+        .acciones-inline { display: flex; gap: 6px; align-items: center; }
+        .acciones-inline select { width: auto; padding: 6px; font-size: 12px; }
+        .acciones-inline button { padding: 6px 10px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div>
+            <div class="marca">E&amp;E AUTOMOTRIZ</div>
+            <div class="submarca">Panel de Recepción</div>
+            <div class="usuario-box">
+                <div><strong>{{ usuario.nombre }}</strong></div>
+                <span class="rol-badge">{{ usuario.rol }}</span>
+            </div>
+            <nav class="menu">
+                {% if usuario.rol == 'admin' %}
+                <a href="/admin">Resumen Admin</a>
+                {% endif %}
+                <a href="/recepcion" class="activo">Recepción e Ingresos</a>
+                {% if usuario.rol == 'admin' %}
+                <a href="/almacen">Ir a Almacén</a>
+                {% endif %}
+            </nav>
+        </div>
+        <a href="/salir" class="salir">Cerrar sesión</a>
+    </aside>
+
+    <main class="contenido">
+        {% if mensaje %}
+        <div class="aviso">{{ mensaje }}</div>
+        {% endif %}
+
+        <section class="panel-box">
+            <h2>Registrar Nuevo Ingreso y Orden de Servicio</h2>
+            <form method="post" action="/recepcion/ingreso" class="form-grid">
+                <div>
+                    <label>Código de Orden *</label>
+                    <input type="text" name="codigo_orden" placeholder="Ej: ORD-002" required>
+                </div>
+                <div>
+                    <label>Nombre del Propietario *</label>
+                    <input type="text" name="nombre_propietario" required>
+                </div>
+                <div>
+                    <label>Teléfono del Propietario *</label>
+                    <input type="text" name="telefono" required>
+                </div>
+                <div>
+                    <label>Dirección</label>
+                    <input type="text" name="direccion">
+                </div>
+                <div>
+                    <label>Ciudad</label>
+                    <input type="text" name="ciudad" placeholder="Ej: Yopal">
+                </div>
+                <div>
+                    <label>Tipo *</label>
+                    <select name="tipo" required>
+                        <option value="Vehículo">Vehículo</option>
+                        <option value="Moto">Moto</option>
+                        <option value="Alternador">Alternador</option>
+                        <option value="Arranque">Arranque</option>
+                        <option value="Módulo">Módulo</option>
+                        <option value="Tablero">Tablero</option>
+                        <option value="Otro repuesto">Otro repuesto</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Marca *</label>
+                    <input type="text" name="marca" placeholder="Ej: Mazda, Bosch, Yamaha" required>
+                </div>
+                <div>
+                    <label>Placa (si aplica)</label>
+                    <input type="text" name="placa" placeholder="Ej: TXK482">
+                </div>
+                <div>
+                    <label>Lugar de Matrícula</label>
+                    <input type="text" name="lugar_matricula">
+                </div>
+                <div>
+                    <label>Color</label>
+                    <input type="text" name="color">
+                </div>
+                <div>
+                    <label>Kilometraje</label>
+                    <input type="number" name="kilometraje" min="0" placeholder="Ej: 45200">
+                </div>
+                <div>
+                    <label>Asignar Técnico (opcional)</label>
+                    <select name="tecnico_id">
+                        <option value="">-- Sin asignar --</option>
+                        {% for t in tecnicos %}
+                        <option value="{{ t.id }}">{{ t.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="full">
+                    <label>Fallo informado por el cliente *</label>
+                    <textarea name="fallo_informado" placeholder="Describe el problema que reporta el cliente..." required></textarea>
+                </div>
+                <div class="full">
+                    <button type="submit">Registrar Ingreso y Crear Orden</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel-box">
+            <h2>Órdenes Activas en el Taller</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Orden</th>
+                        <th>Vehículo / Equipo</th>
+                        <th>Propietario</th>
+                        <th>Fallo informado</th>
+                        <th>Estado y Técnico</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in ordenes %}
+                    <tr>
+                        <td><strong>{{ o.codigo_orden }}</strong><br><small style="color:#38bdf8;">{{ o.estado }}</small></td>
+                        <td>{{ o.marca }}<br><small style="color:#9ca3af;">Placa: {{ o.placa or 'N/A' }}</small></td>
+                        <td>{{ o.cliente }}<br><small style="color:#9ca3af;">{{ o.telefono }}</small></td>
+                        <td>{{ o.fallo_informado }}</td>
+                        <td>
+                            <form method="post" action="/recepcion/actualizar" class="acciones-inline">
+                                <input type="hidden" name="orden_id" value="{{ o.id }}">
+                                <select name="tecnico_id">
+                                    <option value="">Técnico...</option>
+                                    {% for t in tecnicos %}
+                                    <option value="{{ t.id }}">{{ t.nombre }}</option>
+                                    {% endfor %}
+                                </select>
+                                <select name="estado">
+                                    <option value="recibido" {% if o.estado == 'recibido' %}selected{% endif %}>recibido</option>
+                                    <option value="diagnostico" {% if o.estado == 'diagnostico' %}selected{% endif %}>diagnostico</option>
+                                    <option value="en_proceso" {% if o.estado == 'en_proceso' %}selected{% endif %}>en_proceso</option>
+                                    <option value="listo" {% if o.estado == 'listo' %}selected{% endif %}>listo</option>
+                                    <option value="entregado">entregado (Salida)</option>
+                                </select>
+                                <button type="submit">Guardar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" style="color:#9ca3af;">No hay órdenes activas en este momento.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>
