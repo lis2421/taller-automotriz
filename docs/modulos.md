@@ -8,3 +8,4 @@ Cada carpeta dentro de `app/` representa un área independiente del taller que c
 4. **`app/tecnico`:** Asignación de técnico, cambio de estados, detalle del trabajo, recomendaciones, fotos y notas.
 5. **`app/almacen`:** Inventario de repuestos, cálculo de valor de venta, entradas de proveedor y salidas a órdenes o mostrador.
 6. **`app/cliente`:** Consulta de estado e historial por placa, visualización de fotos y chat con el taller.
+7. **`app/admin`:** Indicadores mensuales, desempeño de técnicos, ingresos por tipo de equipo/vehículo y buscador general de órdenes por cliente o placa.

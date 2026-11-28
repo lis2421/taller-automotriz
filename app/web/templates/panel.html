@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel - E&E Automotriz</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; background: #0f172a; color: #e2e8f0; padding: 40px; }
+        .caja { max-width: 600px; margin: auto; background: #1e293b; padding: 28px; border-radius: 12px; border: 1px solid #334155; }
+        .rol { display: inline-block; background: #1d4ed8; color: white; padding: 4px 12px; border-radius: 99px; font-size: 13px; text-transform: uppercase; }
+        a.salir { display: inline-block; margin-top: 20px; color: #f87171; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="caja">
+        <h1>Bienvenido, {{ usuario.nombre }}</h1>
+        <p>Tu rol actual en el portal es: <span class="rol">{{ usuario.rol }}</span></p>
+        <p>Correo: {{ usuario.correo }}</p>
+        <a class="salir" href="/salir">Cerrar sesión</a>
+    </div>
+</body>
+</html>
