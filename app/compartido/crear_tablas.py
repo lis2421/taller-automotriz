@@ -86,6 +86,31 @@ def crear_todas_las_tablas():
         mensaje TEXT NOT NULL,
         fecha_hora TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
+    CREATE TABLE IF NOT EXISTS citas (
+        id SERIAL PRIMARY KEY,
+        cliente_id INTEGER NOT NULL REFERENCES clientes(id),
+        vehiculo_id INTEGER REFERENCES vehiculos_equipos(id),
+        fecha_cita TIMESTAMP NOT NULL,
+        motivo VARCHAR(200) NOT NULL,
+        estado VARCHAR(20) NOT NULL DEFAULT 'pendiente'
+            CHECK (estado IN ('pendiente', 'confirmada', 'atendida', 'cancelada')),
+        observaciones TEXT,
+        fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS facturas (
+        id SERIAL PRIMARY KEY,
+        orden_id INTEGER UNIQUE NOT NULL REFERENCES ordenes_servicio(id),
+        numero_factura VARCHAR(30) UNIQUE NOT NULL,
+        subtotal_mano_obra NUMERIC(12, 2) NOT NULL DEFAULT 0,
+        subtotal_repuestos NUMERIC(12, 2) NOT NULL DEFAULT 0,
+        impuesto NUMERIC(12, 2) NOT NULL DEFAULT 0,
+        total NUMERIC(12, 2) NOT NULL DEFAULT 0,
+        metodo_pago VARCHAR(25) CHECK (metodo_pago IN ('efectivo', 'tarjeta', 'transferencia', 'otro')),
+        estado_pago VARCHAR(20) NOT NULL DEFAULT 'pendiente'
+            CHECK (estado_pago IN ('pendiente', 'pagada', 'anulada')),
+        fecha_emision TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
     """
 
     conexion = obtener_conexion()
