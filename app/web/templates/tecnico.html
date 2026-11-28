@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Técnico - E&amp;E Automotriz</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; background: #0b1120; color: #e2e8f0; display: flex; min-height: 100vh; }
+        .sidebar { width: 220px; background: #111827; border-right: 1px solid #1f2937; padding: 24px 16px; display: flex; flex-direction: column; justify-content: space-between; }
+        .marca { font-size: 16px; font-weight: bold; color: #38bdf8; margin-bottom: 4px; }
+        .submarca { font-size: 12px; color: #9ca3af; margin-bottom: 24px; }
+        .usuario-box { background: #1e293b; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; }
+        .rol-badge { display: inline-block; background: #2563eb; color: white; padding: 2px 8px; border-radius: 99px; font-size: 11px; margin-top: 4px; }
+        .menu a { display: block; padding: 10px 12px; color: #cbd5e1; text-decoration: none; border-radius: 6px; margin-bottom: 6px; font-size: 14px; }
+        .menu a.activo, .menu a:hover { background: #1e293b; color: #38bdf8; }
+        .salir { color: #f87171; text-decoration: none; font-size: 14px; font-weight: bold; padding: 10px 12px; display: block; }
+        .contenido { flex: 1; padding: 24px; display: grid; grid-template-columns: 280px 1fr 300px; gap: 20px; }
+        .panel-box { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 18px; }
+        .panel-box h2 { margin: 0 0 14px; font-size: 15px; color: #f8fafc; }
+        .orden-item { display: block; padding: 12px; background: #1e293b; border-radius: 8px; margin-bottom: 10px; text-decoration: none; color: #e2e8f0; border: 1px solid transparent; }
+        .orden-item.activa { border-color: #38bdf8; }
+        .estado-tag { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; background: #0f172a; color: #38bdf8; margin-top: 4px; }
+        label { display: block; font-size: 12px; color: #9ca3af; margin: 10px 0 4px; }
+        input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; }
+        textarea { min-height: 80px; resize: vertical; }
+        button { margin-top: 12px; padding: 9px 14px; border: none; border-radius: 6px; background: #2563eb; color: white; font-weight: bold; cursor: pointer; width: 100%; }
+        button:hover { background: #1d4ed8; }
+        .galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-top: 12px; }
+        .galeria img { width: 100%; height: 90px; object-fit: cover; border-radius: 6px; border: 1px solid #334155; }
+        .chat-lista { max-height: 360px; overflow-y: auto; margin-bottom: 12px; }
+        .msg { background: #1e293b; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 13px; }
+        .msg small { color: #38bdf8; display: block; font-size: 11px; margin-bottom: 2px; }
+        .aviso { background: #064e3b; color: #a7f3d0; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; grid-column: 1 / -1; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div>
+            <div class="marca">E&amp;E AUTOMOTRIZ</div>
+            <div class="submarca">Panel del Técnico</div>
+            <div class="usuario-box">
+                <div><strong>{{ usuario.nombre }}</strong></div>
+                <span class="rol-badge">{{ usuario.rol }}</span>
+            </div>
+            <nav class="menu">
+                {% if usuario.rol == 'admin' %}
+                <a href="/admin">Resumen Admin</a>
+                {% endif %}
+                <a href="/tecnico" class="activo">Mis Órdenes</a>
+            </nav>
+        </div>
+        <a href="/salir" class="salir">Cerrar sesión</a>
+    </aside>
+
+    <main class="contenido">
+        {% if mensaje %}
+        <div class="aviso">{{ mensaje }}</div>
+        {% endif %}
+
+        <section class="panel-box">
+            <h2>Órdenes Asignadas</h2>
+            {% for o in ordenes %}
+            <a href="/tecnico?orden_id={{ o.id }}" class="orden-item {% if orden_actual and orden_actual.id == o.id %}activa{% endif %}">
+                <strong>{{ o.codigo_orden }}</strong> - {{ o.marca }}<br>
+                <small style="color:#9ca3af;">Placa: {{ o.placa or 'N/A' }}</small><br>
+                <span class="estado-tag">{{ o.estado }}</span>
+            </a>
+            {% else %}
+            <p style="color:#9ca3af; font-size:13px;">No tienes órdenes asignadas en este momento.</p>
+            {% endfor %}
+        </section>
+
+        <section class="panel-box">
+            {% if orden_actual %}
+            <h2>Orden {{ orden_actual.codigo_orden }} ({{ orden_actual.marca }})</h2>
+            <p style="font-size:13px; color:#cbd5e1;"><strong>Cliente:</strong> {{ orden_actual.cliente }} | <strong>Placa:</strong> {{ orden_actual.placa or 'N/A' }}</p>
+            <p style="font-size:13px; background:#1e293b; padding:10px; border-radius:6px;">
+                <strong>Fallo informado:</strong> {{ orden_actual.fallo_informado }}
+            </p>
+
+            <form method="post" action="/tecnico/actualizar">
+                <input type="hidden" name="orden_id" value="{{ orden_actual.id }}">
+                <label>Estado del servicio</label>
+                <select name="estado">
+                    <option value="recibido" {% if orden_actual.estado == 'recibido' %}selected{% endif %}>Recibido</option>
+                    <option value="diagnostico" {% if orden_actual.estado == 'diagnostico' %}selected{% endif %}>Diagnóstico</option>
+                    <option value="en_proceso" {% if orden_actual.estado == 'en_proceso' %}selected{% endif %}>En proceso</option>
+                    <option value="listo" {% if orden_actual.estado == 'listo' %}selected{% endif %}>Listo para entregar</option>
+                </select>
+
+                <label>Detalle del trabajo realizado</label>
+                <textarea name="detalle_trabajo" placeholder="Describe lo que reparaste o revisaste...">{{ orden_actual.detalle_trabajo }}</textarea>
+
+                <label>Recomendaciones de próximos cambios</label>
+                <textarea name="recomendaciones" placeholder="Ej: Cambiar aceite en 2.000 km...">{{ orden_actual.recomendaciones }}</textarea>
+
+                <button type="submit">Guardar Trabajo y Estado</button>
+            </form>
+
+            <hr style="border:0; border-top:1px solid #1f2937; margin:20px 0;">
+
+            <h2>Fotos del Diagnóstico</h2>
+            <form method="post" action="/tecnico/foto" enctype="multipart/form-data">
+                <input type="hidden" name="orden_id" value="{{ orden_actual.id }}">
+                <input type="file" name="archivo" accept="image/*" required>
+                <input type="text" name="descripcion" placeholder="Descripción breve de la foto..." style="margin-top:8px;">
+                <button type="submit" style="background:#0ea5e9;">Subir Foto a la Orden</button>
+            </form>
+
+            <div class="galeria">
+                {% for foto in fotos %}
+                <div>
+                    <img src="{{ foto.ruta }}" alt="Foto diagnóstico">
+                    <small style="color:#9ca3af; font-size:11px;">{{ foto.descripcion or '' }}</small>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color:#9ca3af; font-size:13px;">Selecciona una orden de la izquierda para trabajar en ella.</p>
+            {% endif %}
+        </section>
+
+        <section class="panel-box">
+            <h2>Chat de la Orden</h2>
+            {% if orden_actual %}
+            <div class="chat-lista">
+                {% for m in chat %}
+                <div class="msg">
+                    <small>{{ m.autor }} ({{ m.rol }})</small>
+                    {{ m.mensaje }}
+                </div>
+                {% else %}
+                <p style="color:#9ca3af; font-size:13px;">Sin mensajes todavía.</p>
+                {% endfor %}
+            </div>
+            <form method="post" action="/tecnico/chat">
+                <input type="hidden" name="orden_id" value="{{ orden_actual.id }}">
+                <input type="text" name="mensaje" placeholder="Escribe un mensaje..." required>
+                <button type="submit">Enviar Mensaje</button>
+            </form>
+            {% else %}
+            <p style="color:#9ca3af; font-size:13px;">Elige una orden para ver el chat.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

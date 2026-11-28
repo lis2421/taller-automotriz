@@ -91,6 +91,35 @@ def listar_ordenes_tecnico(tecnico_id: int) -> list[dict]:
         }
         for f in filas
     ]
+def obtener_orden_por_id(orden_id: int) -> dict | None:
+    """Trae la información completa de una orden para mostrarla en el panel."""
+    sql = """
+        SELECT o.id, o.codigo_orden, o.estado, o.fallo_informado,
+               COALESCE(o.detalle_trabajo, ''), COALESCE(o.recomendaciones, ''),
+               v.marca, v.placa, v.tipo, c.nombre_propietario
+        FROM ordenes_servicio o
+        JOIN vehiculos_equipos v ON v.id = o.vehiculo_id
+        JOIN clientes c ON c.id = v.cliente_id
+        WHERE o.id = %s;
+    """
+    with obtener_conexion() as conexion:
+        with conexion.cursor() as cursor:
+            cursor.execute(sql, (orden_id,))
+            f = cursor.fetchone()
+    if not f:
+        return None
+    return {
+        "id": f[0],
+        "codigo_orden": f[1],
+        "estado": f[2],
+        "fallo_informado": f[3],
+        "detalle_trabajo": f[4],
+        "recomendaciones": f[5],
+        "marca": f[6],
+        "placa": f[7],
+        "tipo": f[8],
+        "cliente": f[9],
+    }
 
 
 if __name__ == "__main__":
