@@ -1,0 +1,16 @@
+services:
+  base_de_datos:
+    image: postgres:16
+    container_name: postgres_taller
+    restart: always
+    environment:
+      POSTGRES_USER: taller_admin
+      POSTGRES_PASSWORD: taller_clave_123
+      POSTGRES_DB: taller_ee
+    ports:
+      - "5432:5432"
+    volumes:
+      - datos_taller:/var/lib/postgresql/data
+
+volumes:
+  datos_taller:
